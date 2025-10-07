@@ -3,7 +3,9 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-import { ThemeProvider, useTheme } from "./theme-provider";
+import { ThemeProvider } from "./theme-provider";
+import { Header } from "./components/Header";
+import { Footer } from "./components/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,20 +17,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const App = ({ children }: { children: React.ReactNode }) => {
-  const { theme } = useTheme();
-
-  return (
-    <html lang="en" className={theme} suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
-      </body>
-    </html>
-  );
-};
-
 export default function RootLayout({
   children,
 }: {
@@ -38,5 +26,21 @@ export default function RootLayout({
     <ThemeProvider>
       <App>{children}</App>
     </ThemeProvider>
+  );
+}
+
+function App({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white dark:bg-slate-900 font-sans`}
+      >
+        <div className="flex flex-col min-h-screen">
+          <Header />
+          <main className="flex-grow pt-16">{children}</main>
+          <Footer />
+        </div>
+      </body>
+    </html>
   );
 }
