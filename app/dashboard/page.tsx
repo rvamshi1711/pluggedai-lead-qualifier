@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { db } from "../firebase";
 import {
   collection,
-  getDocs,
   query,
   orderBy,
+  onSnapshot,
   Timestamp,
 } from "firebase/firestore";
 
@@ -15,75 +16,64 @@ interface Lead {
   name: string;
   email: string;
   phone: string;
-  summary: string;
   intent: string;
   confidence: number;
-  recommended_action: string;
   submittedAt: Timestamp;
 }
 
 const DashboardPage = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchLeads = async () => {
-      try {
-        const leadsCollection = collection(db, "leadDetails");
-        const q = query(leadsCollection, orderBy("submittedAt", "desc"));
-        const querySnapshot = await getDocs(q);
-        const leadsData = querySnapshot.docs.map(
-          (doc) =>
-            ({
-              id: doc.id,
-              ...doc.data(),
-            } as Lead)
-        );
-        setLeads(leadsData);
-      } catch (err) {
-        console.error("Error fetching leads: ", err);
-        setError("Failed to fetch leads. Please try again later.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchLeads();
-  }, []);
-
-  const getConfidenceColor = (confidence) => {
+  const getConfidenceColor = (confidence: number) => {
     if (confidence > 0.8)
-      return "bg-green-500/20 text-green-700 dark:text-green-400";
+      return "bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-300";
     if (confidence > 0.6)
-      return "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400";
-    return "bg-red-500/20 text-red-700 dark:text-red-400";
+      return "bg-yellow-100 text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-300";
+    return "bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300";
   };
 
+  useEffect(() => {
+    const q = query(
+      collection(db, "leadDetails"),
+      orderBy("submittedAt", "desc")
+    );
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const leadsData: Lead[] = [];
+      querySnapshot.forEach((doc) => {
+        leadsData.push({ id: doc.id, ...doc.data() } as Lead);
+      });
+      setLeads(leadsData);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <p>Loading leads...</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="text-slate-800 dark:text-slate-200 flex-grow">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 className="text-3xl font-bold mb-6">Lead Dashboard</h1>
-
-        {loading && <p>Loading leads...</p>}
-        {error && <p className="text-red-500">{error}</p>}
-
-        {!loading && !error && (
-          <div className="overflow-x-auto bg-white dark:bg-slate-800/50 shadow-md rounded-lg">
+    <div className="bg-slate-50 dark:bg-slate-900 min-h-screen p-4 sm:p-6 lg:p-8">
+      <div className="max-w-7xl mx-auto">
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">
+          Leads Dashboard
+        </h1>
+        <div className="bg-white dark:bg-slate-800 shadow-xl rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
-              <thead className="bg-slate-50 dark:bg-slate-700">
+              <thead className="bg-slate-50 dark:bg-slate-800/50">
                 <tr>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-300 uppercase tracking-wider"
                   >
                     Contact
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-300 uppercase tracking-wider"
-                  >
-                    Summary
                   </th>
                   <th
                     scope="col"
@@ -101,33 +91,22 @@ const DashboardPage = () => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-300 uppercase tracking-wider"
                   >
-                    Action
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-300 uppercase tracking-wider"
-                  >
-                    Date
+                    Submitted
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+              <tbody className="bg-white dark:bg-slate-800 divide-y divide-slate-200 dark:divide-slate-700">
                 {leads.map((lead) => (
                   <tr
                     key={lead.id}
                     className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
                   >
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="font-medium">{lead.name}</div>
-                      <div className="text-sm text-slate-500 dark:text-slate-400">
-                        {lead.email}
-                      </div>
-                      <div className="text-sm text-slate-500 dark:text-slate-400">
-                        {lead.phone}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-normal max-w-xs">
-                      <p className="text-sm">{lead.summary}</p>
+                      <Link href={`/dashboard/lead/${lead.id}`}>
+                        <div className="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                          {lead.name}
+                        </div>
+                      </Link>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300">
@@ -143,9 +122,6 @@ const DashboardPage = () => {
                         {(lead.confidence * 100).toFixed(0)}%
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      {lead.recommended_action}
-                    </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">
                       {lead.submittedAt?.toDate().toLocaleDateString()}
                     </td>
@@ -154,7 +130,7 @@ const DashboardPage = () => {
               </tbody>
             </table>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

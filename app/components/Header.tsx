@@ -38,10 +38,10 @@ export const Header = () => {
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
-              P
+              AI
             </div>
             <span className="text-xl font-semibold text-slate-800 dark:text-slate-50">
-              Plugged AI
+              AISOL
             </span>
           </Link>
           <nav className="hidden md:flex gap-8">
@@ -61,6 +61,7 @@ export const Header = () => {
               </a>
             ))}
           </nav>
+          {/*}
           <div className="flex items-center gap-4">
             <button
               onClick={toggleTheme}
@@ -70,6 +71,7 @@ export const Header = () => {
               {theme === "light" ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
+          */}
         </div>
       </div>
     </header>

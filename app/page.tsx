@@ -30,7 +30,7 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="pt-16 pb-16 text-center">
+    <section className="pt-8 pb-0 text-center">
       <div className="container mx-auto px-4">
         <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 dark:text-white mb-6 leading-tight animate-fade-in-up">
           Get{" "}
@@ -53,7 +53,7 @@ const HeroSection = () => {
             onClick={handleContactClick}
             className="bg-blue-500 text-white font-semibold py-3 px-8 rounded-full hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-blue-500/50 flex items-center gap-2"
           >
-            Get Started <ArrowRightIcon />
+            Contact Us <ArrowRightIcon />
           </button>
         </div>
       </div>
@@ -186,13 +186,13 @@ const ContactForm = () => {
   };
 
   return (
-    <section id="contact-form" className="py-20">
+    <section id="contact-form" className="py-20 bg-black">
       <div className="container mx-auto px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-4">
+          <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-4">
             Contact Us
           </h2>
-          <p className="text-lg text-slate-600 dark:text-slate-400 mb-12">
+          <p className="text-lg text-slate-400 mb-12">
             Have a question or want to work together? Leave your details and
             we'll get back to you.
           </p>
@@ -211,7 +211,7 @@ const ContactForm = () => {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="space-y-6 bg-white dark:bg-slate-800/50 p-8 rounded-2xl shadow-lg"
+              className="space-y-6 bg-black p-8 rounded-2xl shadow-lg border border-slate-200/20 dark:border-slate-800/20"
             >
               <FormInput
                 label="Name"
@@ -249,12 +249,12 @@ const ContactForm = () => {
                   value={formData.message}
                   onChange={handleChange}
                   rows="5"
-                  placeholder="How can we help you?"
+                  placeholder="Tell us about your project, goals, and how we can help."
                   className={`w-full p-3 bg-slate-50 dark:bg-slate-900 border ${
                     errors.message
                       ? "border-red-500"
                       : "border-slate-200 dark:border-slate-700"
-                  } rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 transition`}
+                  } rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 transition text-slate-900 dark:text-white`}
                 />
                 {errors.message && (
                   <p className="text-red-500 text-sm mt-1">{errors.message}</p>

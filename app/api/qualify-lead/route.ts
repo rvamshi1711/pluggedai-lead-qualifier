@@ -28,13 +28,13 @@ export async function POST(request: Request) {
       {
         "intent": "string (e.g., 'book_appointment', 'request_quote', 'general_inquiry', 'support_request')",
         "confidence": "number (a value between 0 and 1)",
-        "summary": "string (a concise summary of the user's request)",
+        "summary": "string (a concise summary of the user's request). It should be 6 lines max",
         "recommended_action": "string (e.g., 'Contact within 24 hours', 'Schedule a demo', 'Provide pricing information')"
       }
     `;
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
     });
