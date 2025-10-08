@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { db } from "./firebase";
 import { collection, addDoc } from "firebase/firestore";
+import { stringify } from "querystring";
 
 // --- SVG ICONS ---
 const ArrowRightIcon = () => (
@@ -153,11 +154,16 @@ const ContactForm = () => {
     if (validate()) {
       setIsSubmitting(true);
       try {
+        console.log("Try1");
         // 1. Qualify the lead using our new API route
         const response = await fetch("/api/qualify-lead", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: formData.message }),
+          body: JSON.stringify({
+            message: formData.message,
+            email: formData.email,
+            name: formData.name,
+          }),
         });
 
         if (!response.ok) {

@@ -1,21 +1,24 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
+import { Resend } from "resend";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
+const resend = new Resend(process.env.RESEND_API_KEY);
+
 export async function POST(request: Request) {
   try {
-    const { message } = await request.json();
-
-    if (!message) {
+    const { message, email, name } = await request.json();
+    console.log("Received data:", { message, email, name });
+    if (!message || !email) {
       return NextResponse.json(
-        { error: "Message is required" },
+        { error: "Message and email are required" },
         { status: 400 }
       );
     }
-
+    /*
     const prompt = `
       Analyze the following user message from a business website's contact form.
       Based on the message, determine the user's intent, provide a confidence score for that intent,
@@ -39,11 +42,46 @@ export async function POST(request: Request) {
       response_format: { type: "json_object" },
     });
 
-    const leadData = JSON.parse(completion.choices[0].message.content || "{}");
+    let leadData = {};
+    try {
+      leadData = JSON.parse(completion.choices[0].message.content || "{}");
+    } catch (error) {
+      console.error("Invalid OpenAI response format", error);
+      return NextResponse.json({ error: "Failed to process OpenAI response" }, { status: 500 });
+    }
+    */
+   let leadData = {};
+    // Sending confirmation email with plain HTML (fixing JSX issue)
+    try{
+      const response = await resend.emails.send({
+      from: "onboarding@resend.dev",
+      to: email,
+      subject: "We've received your request",
+      html: `
+        <div style="font-family: Arial, sans-serif;">
+          <p style="font-size: 16px;">
+            Hi ${name || 'there'},
+          </h2>
+          <p style="font-size: 16px;">
+            We have received your message. Your details are saved successfully.
+          </p>
+          <p style="font-size: 16px;">
+            Someone from our team will reach out to you soon to assist with your query.
+          </p>
+          <p style="font-size: 16px;">
+            Best regards,<br />AISOL Support Team
+          </p>
+        </div>
+      `, 
+    });
+    console.log("Email sent successfully:", response);
+  }catch(error){
+    console.error("Error sending email:", error);
+  }
+
     return NextResponse.json(leadData);
   } catch (error) {
     console.error("Error qualifying lead:", error);
     return NextResponse.json({ error: "Failed to qualify lead" }, { status: 500 });
   }
 }
-
