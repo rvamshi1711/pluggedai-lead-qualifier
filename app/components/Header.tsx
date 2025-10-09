@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useTheme } from "../theme-provider";
+import { signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
 
 // --- SVG ICONS ---
 const SunIcon = () => (
@@ -32,6 +34,7 @@ const MoonIcon = () => (
 
 export const Header = () => {
   const { theme, toggleTheme } = useTheme();
+  const { data: session } = useSession();
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-slate-200/20 dark:border-slate-800/20">
       <div className="container mx-auto px-4">
@@ -44,33 +47,22 @@ export const Header = () => {
               AISOL
             </span>
           </Link>
-          <nav className="hidden md:flex gap-8">
+          <div className="flex items-center gap-4 ml-auto">
             <Link
               href="/dashboard"
               className="text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               Dashboard
             </Link>
-            {/*}
-            <Link
-              href="/#contact"
-              className="text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
-            >
-              Contact Us
-            </Link>
-            */}
-          </nav>
-          {/*}
-          <div className="flex items-center gap-4">
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle dark mode"
-              className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
-            >
-              {theme === "light" ? <SunIcon /> : <MoonIcon />}
-            </button>
+            {session && (
+              <button
+                onClick={() => signOut({ callbackUrl: "/" })}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md shadow hover:bg-red-700"
+              >
+                Sign out
+              </button>
+            )}
           </div>
-          */}
         </div>
       </div>
     </header>
