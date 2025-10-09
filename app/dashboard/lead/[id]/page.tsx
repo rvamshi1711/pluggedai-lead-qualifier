@@ -16,6 +16,7 @@ interface Lead {
   confidence: number;
   recommended_action: string;
   submittedAt: Timestamp;
+  message: string;
 }
 
 // --- SVG ICONS ---
@@ -191,6 +192,20 @@ const LeadDetailPage = ({ params }: { params: { id: string } }) => {
                 )}
               </div>
             </div>
+
+            {/* User Message */}
+            {lead.message && (
+              <div className="mt-6 border-t border-slate-200 dark:border-slate-700 pt-6">
+                <h2 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-4">
+                  User Message
+                </h2>
+                <div className="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-lg">
+                  <p className="text-slate-800 dark:text-slate-200 whitespace-pre-line">
+                    {lead.message}
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* AI Analysis */}
             <div className="mt-6 border-t border-slate-200 dark:border-slate-700 pt-6">
