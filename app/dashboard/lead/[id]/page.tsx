@@ -66,7 +66,13 @@ const PhoneIcon = () => (
   </svg>
 );
 
-const LeadDetailPage = ({ params }: { params: { id: string } }) => {
+interface PageProps {
+  params: {
+    id: string;
+  };
+}
+
+const LeadDetailPage = ({ params }: PageProps) => {
   const router = useRouter();
   const [lead, setLead] = useState<Lead | null>(null);
   const [loading, setLoading] = useState(true);
