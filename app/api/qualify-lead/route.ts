@@ -10,8 +10,8 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(request: Request) {
   try {
-    const { message, email, name } = await request.json();
-    console.log("Received data:", { message, email, name });
+    const { message, email, name, phone } = await request.json();
+    console.log("Received data:", { message, email, name, phone });
     if (!message || !email) {
       return NextResponse.json(
         { error: "Message and email are required" },
@@ -37,20 +37,37 @@ export async function POST(request: Request) {
     `;
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+      model: "gpt-3.5-turbo",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
     });
 
-    let leadData = {};
+    let leadData: any = {};
     try {
       leadData = JSON.parse(completion.choices[0].message.content || "{}");
+      leadData.name = name;
+      leadData.email = email;
+      leadData.message = message;
+      leadData.phone = phone;
     } catch (error) {
       console.error("Invalid OpenAI response format", error);
       return NextResponse.json({ error: "Failed to process OpenAI response" }, { status: 500 });
     }
     */
-   let leadData = {};
+    
+    // Mock lead data for testing without OpenAI
+    const leadData = {
+      intent: "general_inquiry",
+      confidence: 0.85,
+      summary: "The user is interested in learning more about our services and pricing.",
+      recommended_action: "Contact within 24 hours",
+      name: name,
+      email: email,
+      message: message,
+      phone: phone
+    };
+
+    console.log("Lead data:", leadData);
     // Sending confirmation email with plain HTML (fixing JSX issue)
     try{
       const response = await resend.emails.send({
@@ -61,7 +78,7 @@ export async function POST(request: Request) {
         <div style="font-family: Arial, sans-serif;">
           <p style="font-size: 16px;">
             Hi ${name || 'there'},
-          </h2>
+          </p>
           <p style="font-size: 16px;">
             We have received your message. Your details are saved successfully.
           </p>
@@ -74,6 +91,7 @@ export async function POST(request: Request) {
         </div>
       `, 
     });
+    await sendSlackNotification(leadData, name, email, message, phone);
     console.log("Email sent successfully:", response);
   }catch(error){
     console.error("Error sending email:", error);
@@ -83,5 +101,99 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Error qualifying lead:", error);
     return NextResponse.json({ error: "Failed to qualify lead" }, { status: 500 });
+  }
+}
+
+async function sendSlackNotification(leadData: any, name: string, email: string, message: string, phone: string) {
+  const slackWebhookUrl = process.env.SLACK_WEBHOOK_URL;
+  if (!slackWebhookUrl) {
+    console.error("Slack webhook URL is not configured");
+    return;
+  }
+
+  const slackMessage = {
+    text: "New lead qualified",
+    blocks: [
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Name:*
+${name}`,
+        },
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Phone:*
+${phone}`,
+        },
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Email:*
+${email}`,
+        },
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Message:*
+${message}`,
+        },
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Intent:*
+${leadData.intent}`,
+        },
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Confidence:*
+${leadData.confidence}`,
+        },
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Summary:*
+${leadData.summary}`,
+        },
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Recommended Action:*
+${leadData.recommended_action}`,
+        },
+      },
+    ],
+  };
+
+  try {
+    const response = await fetch(slackWebhookUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(slackMessage),
+    });
+
+    if (!response.ok) {
+      console.error("Error sending Slack notification:", response.statusText);
+    }
+  } catch (error) {
+    console.error("Error sending Slack notification:", error);
   }
 }

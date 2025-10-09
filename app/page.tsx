@@ -1,9 +1,8 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { db } from "./firebase";
-import { collection, addDoc } from "firebase/firestore";
-import { stringify } from "querystring";
+import React, { useState } from 'react';
+import { db } from './firebase';
+import { collection, addDoc } from 'firebase/firestore';
 
 // --- SVG ICONS ---
 const ArrowRightIcon = () => (
@@ -25,8 +24,8 @@ const ArrowRightIcon = () => (
 const HeroSection = () => {
   const handleContactClick = (e) => {
     e.preventDefault();
-    document.getElementById("contact-form")?.scrollIntoView({
-      behavior: "smooth",
+    document.getElementById('contact')?.scrollIntoView({
+      behavior: 'smooth',
     });
   };
 
@@ -34,21 +33,21 @@ const HeroSection = () => {
     <section className="pt-8 pb-0 text-center">
       <div className="container mx-auto px-4">
         <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 dark:text-white mb-6 leading-tight animate-fade-in-up">
-          Get{" "}
+          Get{' '}
           <span className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 text-transparent bg-clip-text animate-gradient">
             AI integrated solutions
-          </span>{" "}
+          </span>{' '}
           for your business
         </h1>
         <p
           className="max-w-2xl mx-auto text-lg md:text-xl text-slate-600 dark:text-slate-400 mb-12 animate-fade-in-up"
-          style={{ animationDelay: "0.2s" }}
+          style={{ animationDelay: '0.2s' }}
         >
           Leverage the power of AI to drive growth, efficiency, and innovation.
         </p>
         <div
           className="flex justify-center gap-4 animate-fade-in-up"
-          style={{ animationDelay: "0.4s" }}
+          style={{ animationDelay: '0.4s' }}
         >
           <button
             onClick={handleContactClick}
@@ -64,10 +63,10 @@ const HeroSection = () => {
 
 const StatsSection = () => {
   const stats = [
-    { number: "50+", label: "Projects Completed" },
-    { number: "99%", label: "Client Satisfaction" },
-    { number: "10+", label: "Years of Experience" },
-    { number: "24/7", label: "Support" },
+    { number: '50+', label: 'Projects Completed' },
+    { number: '99%', label: 'Client Satisfaction' },
+    { number: '10+', label: 'Years of Experience' },
+    { number: '24/7', label: 'Support' },
   ];
 
   return (
@@ -114,7 +113,7 @@ const FormInput = ({
       onChange={onChange}
       placeholder={placeholder}
       className={`w-full p-3 bg-slate-50 dark:bg-slate-900 border ${
-        error ? "border-red-500" : "border-slate-200 dark:border-slate-700"
+        error ? 'border-red-500' : 'border-slate-200 dark:border-slate-700'
       } rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 transition text-slate-900 dark:text-white`}
     />
 
@@ -124,10 +123,10 @@ const FormInput = ({
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    message: "",
+    name: '',
+    phone: '',
+    email: '',
+    message: '',
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -140,11 +139,11 @@ const ContactForm = () => {
 
   const validate = () => {
     let tempErrors = {};
-    if (!formData.name) tempErrors.name = "Name is required.";
-    if (!formData.email) tempErrors.email = "Email is required.";
+    if (!formData.name) tempErrors.name = 'Name is required.';
+    if (!formData.email) tempErrors.email = 'Email is required.';
     else if (!/\S+@\S+\.\S+/.test(formData.email))
-      tempErrors.email = "Email is invalid.";
-    if (!formData.message) tempErrors.message = "Message is required.";
+      tempErrors.email = 'Email is invalid.';
+    if (!formData.message) tempErrors.message = 'Message is required.';
     setErrors(tempErrors);
     return Object.keys(tempErrors).length === 0;
   };
@@ -154,36 +153,36 @@ const ContactForm = () => {
     if (validate()) {
       setIsSubmitting(true);
       try {
-        console.log("Try1");
         // 1. Qualify the lead using our new API route
-        const response = await fetch("/api/qualify-lead", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+        const response = await fetch('/api/qualify-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             message: formData.message,
             email: formData.email,
             name: formData.name,
+            phone: formData.phone,
           }),
         });
 
         if (!response.ok) {
-          throw new Error("Failed to qualify lead");
+          throw new Error('Failed to qualify lead');
         }
 
         const qualification = await response.json();
 
         // 2. Save the combined data to Firestore
-        await addDoc(collection(db, "leadDetails"), {
+        await addDoc(collection(db, 'leadDetails'), {
           ...formData,
           ...qualification,
           submittedAt: new Date(),
         });
 
         setIsSubmitted(true);
-        setFormData({ name: "", phone: "", email: "", message: "" });
+        setFormData({ name: '', phone: '', email: '', message: '' });
         setTimeout(() => setIsSubmitted(false), 5000); // Reset submitted state after 5s
       } catch (error) {
-        console.error("Error adding document: ", error);
+        console.error('Error adding document: ', error);
         // You might want to show an error message to the user here
       } finally {
         setIsSubmitting(false);
@@ -192,7 +191,7 @@ const ContactForm = () => {
   };
 
   return (
-    <section id="contact-form" className="py-20 bg-black">
+    <section id="contact" className="py-20 bg-black">
       <div className="container mx-auto px-4">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-4">
@@ -258,8 +257,8 @@ const ContactForm = () => {
                   placeholder="Tell us about your project, goals, and how we can help."
                   className={`w-full p-3 bg-slate-50 dark:bg-slate-900 border ${
                     errors.message
-                      ? "border-red-500"
-                      : "border-slate-200 dark:border-slate-700"
+                      ? 'border-red-500'
+                      : 'border-slate-200 dark:border-slate-700'
                   } rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 transition text-slate-900 dark:text-white`}
                 />
                 {errors.message && (
@@ -296,7 +295,7 @@ const ContactForm = () => {
                     Submitting...
                   </>
                 ) : (
-                  "Send Message"
+                  'Send Message'
                 )}
               </button>
             </form>
@@ -307,48 +306,12 @@ const ContactForm = () => {
   );
 };
 
-// --- MAIN APP COMPONENT ---
 export default function HomePage() {
   return (
     <>
       <HeroSection />
       <StatsSection />
       <ContactForm />
-
-      <style jsx global>{`
-        @keyframes gradient {
-          0% {
-            background-position: 0% 50%;
-          }
-          50% {
-            background-position: 100% 50%;
-          }
-          100% {
-            background-position: 0% 50%;
-          }
-        }
-
-        .animate-gradient {
-          background-size: 200% 200%;
-          animation: gradient 5s ease infinite;
-        }
-
-        @keyframes fade-in-up {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .animate-fade-in-up {
-          animation: fade-in-up 0.8s ease-out forwards;
-          opacity: 0;
-        }
-      `}</style>
     </>
   );
 }
