@@ -1,6 +1,6 @@
 # PluggedAI Lead Qualifier MVP
 
-🚀 **Production-ready AI-powered lead qualification platform**
+**Production-ready AI-powered lead qualification platform**
 
 ## Overview
 
@@ -34,7 +34,7 @@ PluggedAI Lead Qualifier is a full-stack application that captures leads, uses O
 
 - **Backend**
   - Next.js API routes for lead submission and retrieval
-  - Firestore or Supabase for data storage
+  - Firestore for data storage
 
 ---
 
@@ -42,7 +42,7 @@ PluggedAI Lead Qualifier is a full-stack application that captures leads, uses O
 
 - **Frontend:** Next.js 13+, Tailwind CSS, shadcn/ui
 - **Backend:** Next.js API Routes, OpenAI GPT-4
-- **Database:** Firestore or Supabase
+- **Database:** Firestore
 - **Auth:** NextAuth (Email/Google)
 - **Integrations:** Resend Email, Slack Webhook
 
@@ -81,6 +81,8 @@ FIREBASE_MESSAGING_SENDER_ID=your-firebase-messaging-sender-id
 FIREBASE_APP_ID=your-firebase-app-id
 RESEND_API_KEY=your-resend-key
 SLACK_WEBHOOK_URL=your-slack-webhook-url
+ADMIN_USERNAME=your-username
+ADMIN_PASSWORD=your-password
 ```
 
 ### 4. Run the app
@@ -119,7 +121,7 @@ MIT
 
 ## Credits
 
-Built with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/), [OpenAI](https://openai.com/), [Resend](https://resend.com/), [Slack](https://slack.com/), [Firestore](https://firebase.google.com/), [Supabase](https://supabase.com/).
+Built with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/), [OpenAI](https://openai.com/), [Resend](https://resend.com/), [Slack](https://slack.com/), [Firestore](https://firebase.google.com/).
 
 ---
 
