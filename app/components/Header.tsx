@@ -51,15 +51,14 @@ export const Header = () => {
             >
               Dashboard
             </Link>
-            {["About", "Support"].map((item) => (
-              <a
-                key={item}
-                href="#"
-                className="text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
-              >
-                {item}
-              </a>
-            ))}
+            {/*}
+            <Link
+              href="/#contact"
+              className="text-slate-500 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+            >
+              Contact Us
+            </Link>
+            */}
           </nav>
           {/*}
           <div className="flex items-center gap-4">
