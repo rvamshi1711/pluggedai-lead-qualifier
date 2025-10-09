@@ -18,7 +18,7 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    /*
+    // Call OpenAI to analyze the message
     const prompt = `
       Analyze the following user message from a business website's contact form.
       Based on the message, determine the user's intent, provide a confidence score for that intent,
@@ -53,8 +53,8 @@ export async function POST(request: Request) {
       console.error("Invalid OpenAI response format", error);
       return NextResponse.json({ error: "Failed to process OpenAI response" }, { status: 500 });
     }
-    */
     
+    /*
     // Mock lead data for testing without OpenAI
     const leadData = {
       intent: "general_inquiry",
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
       message: message,
       phone: phone
     };
-
+    */
     console.log("Lead data:", leadData);
     // Sending confirmation email with plain HTML (fixing JSX issue)
     try{
