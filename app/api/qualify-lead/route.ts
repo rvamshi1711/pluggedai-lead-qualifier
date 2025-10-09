@@ -67,7 +67,7 @@ export async function POST(request: Request) {
       phone: phone
     };
     */
-    console.log("Lead data:", leadData);
+    //console.log("Lead data:", leadData);
     // Sending confirmation email with plain HTML (fixing JSX issue)
     try{
       const response = await resend.emails.send({
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
   }
 }
 
-async function sendSlackNotification(leadData: any, name: string, email: string, message: string, phone: string) {
+async function sendSlackNotification(leadData:any, name: string, email: string, message: string, phone: string) {
   const slackWebhookUrl = process.env.SLACK_WEBHOOK_URL;
   if (!slackWebhookUrl) {
     console.error("Slack webhook URL is not configured");
